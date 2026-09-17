@@ -1,6 +1,7 @@
 import { getSettings } from "./utils/mentionDom";
 import { createAutocomplete } from "./autocomplete";
 import { createAutocompleteWithoutToastUI } from "./autocomplete/autocompleteWithoutToastUI";
+import { applyShortcutTooltips } from "./utils/shortcutTooltips";
 import '@toast-ui/editor/dist/toastui-editor.css';
 import Editor from '@toast-ui/editor';
 
@@ -69,6 +70,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!settings.enabledForUser) {
         createAutocompleteWithoutToastUI();
         return;
+    }
+
+    if (settings.options.useCommandShortcut) {
+        applyShortcutTooltips(Editor);
     }
 
     settings.textAreas.forEach(id => {
