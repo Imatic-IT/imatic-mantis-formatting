@@ -164,7 +164,10 @@ class ImaticFormattingPlugin extends MantisPlugin
         if ($this->isHtmlEmail($text)) {
             $html = html_entity_decode($text, ENT_QUOTES | ENT_HTML5, 'UTF-8');
             $html = preg_replace('#<script[^>]*>.*?</script>#is', '', $html);
-            return '<iframe srcdoc="' . htmlspecialchars($html, ENT_QUOTES, 'UTF-8') . '" style="width:100%;min-height:500px;border:none;" sandbox="allow-same-origin" loading="lazy"></iframe>';
+            // The sandbox already blocks scripts; the CSP also stops every remote
+            // load (tracking pixels in mail HTML) - only inline styles and data: images.
+            $html = '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; img-src data:; style-src \'unsafe-inline\'">' . $html;
+            return '<iframe srcdoc="' . htmlspecialchars($html, ENT_QUOTES, 'UTF-8') . '" style="width:100%;min-height:500px;border:none;" sandbox="allow-same-origin" referrerpolicy="no-referrer" loading="lazy"></iframe>';
         }
 
         $converter = $this->getConverter();
