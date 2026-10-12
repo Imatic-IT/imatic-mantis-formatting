@@ -1,7 +1,7 @@
 import { getSettings } from "./utils/mentionDom";
 import { createAutocomplete } from "./autocomplete";
 import { createAutocompleteWithoutToastUI } from "./autocomplete/autocompleteWithoutToastUI";
-import { applyShortcutTooltips } from "./utils/shortcutTooltips";
+import { applyShortcutTooltips, installShortcutGuard } from "./utils/shortcuts";
 import '@toast-ui/editor/dist/toastui-editor.css';
 import Editor from '@toast-ui/editor';
 
@@ -50,6 +50,10 @@ function initEditor(textArea, settings, onReady) {
         textArea.dispatchEvent(new Event('input', { bubbles: true }));
         textArea.dispatchEvent(new Event('change', { bubbles: true }));
     });
+
+    if (settings.options.useCommandShortcut) {
+        installShortcutGuard(editor, editorContainer);
+    }
 
     createAutocomplete(editor)
 
