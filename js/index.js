@@ -44,6 +44,17 @@ function initEditor(textArea, settings, onReady) {
             }
         }
     });
+    // The hidden textarea keeps its positive tabindex, so the browser would
+    // skip the editor in the tab order. Hand the tabindex over to the editing
+    // surfaces (markdown and WYSIWYG) instead.
+    const tabIndex = textArea.getAttribute('tabindex');
+    if (tabIndex !== null) {
+        editorContainer.querySelectorAll('.ProseMirror').forEach(el => {
+            el.setAttribute('tabindex', tabIndex);
+        });
+        textArea.removeAttribute('tabindex');
+    }
+
     editor.on('change', () => {
         textArea.value = editor.getMarkdown();
 
