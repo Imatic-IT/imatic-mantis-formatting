@@ -39,6 +39,8 @@ function initEditor(textArea, settings, onReady) {
             ['scrollSync']
         ],
         autofocus: false,
+        // the editor otherwise reports every page load to Google Analytics
+        usageStatistics: false,
         hooks: {
             addImageBlobHook: function (blob, callback) {
                 return false;
