@@ -2,6 +2,7 @@ import { getSettings } from "./utils/mentionDom";
 import { createAutocomplete } from "./autocomplete";
 import { createAutocompleteWithoutToastUI } from "./autocomplete/autocompleteWithoutToastUI";
 import { applyShortcutTooltips, installShortcutGuard } from "./utils/shortcuts";
+import { initMermaid } from "./mermaid";
 import '@toast-ui/editor/dist/toastui-editor.css';
 import Editor from '@toast-ui/editor';
 
@@ -78,6 +79,11 @@ function initEditor(textArea, settings, onReady) {
 document.addEventListener('DOMContentLoaded', () => {
 
     const settings = getSettings();
+
+    // independent of the editor: diagrams are part of the rendered text
+    if (settings.mermaidUrl) {
+        initMermaid(settings.mermaidUrl);
+    }
 
     if (!settings.enabled) return;
 

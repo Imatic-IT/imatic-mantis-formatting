@@ -22,6 +22,26 @@ It can be disabled with:
 $g_plugin_ImaticFormatting_include_prism = false;
 ```
 
+## Mermaid diagrams
+
+A fenced code block with the language `mermaid` is rendered as a diagram:
+
+````
+```mermaid
+flowchart LR
+    A[New] --> B[Assigned] --> C[Resolved]
+```
+````
+
+`files/mermaid.min.js` is `dist/mermaid.min.js` of the npm package `mermaid@11.17.2` (MIT),
+copied unchanged. To update it: `npm pack mermaid@<version>` and copy that file. It is loaded
+only on pages that contain a diagram. A block with a syntax error stays as code, with the
+parser's message above it. E-mail notifications keep the source text.
+
+It can be disabled with:
+```php
+$g_plugin_ImaticFormatting_include_mermaid = false;
+```
 
 ## ToastUI Editor (WYSIWYG)
 

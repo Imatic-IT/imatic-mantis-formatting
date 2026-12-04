@@ -390,3 +390,22 @@
 .tribute-container-3 {
     transform: translateY(5px);
 }
+
+/* ```mermaid blocks rendered as diagrams (js/mermaid.js) */
+.imatic-mermaid {
+    margin: 0 0 10px;
+    overflow-x: auto;
+    text-align: center;
+}
+
+.imatic-mermaid svg {
+    max-width: 100%;
+    height: auto;
+}
+
+.imatic-mermaid-error {
+    margin: 0 0 4px;
+    color: #a94442;
+    font-size: 12px;
+    white-space: pre-wrap;
+}

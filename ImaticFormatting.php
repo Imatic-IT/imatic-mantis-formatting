@@ -16,7 +16,7 @@ class ImaticFormattingPlugin extends MantisPlugin
     {
         $this->name = 'Imatic formatting';
         $this->description = 'Formatting';
-        $this->version = '0.2.4';
+        $this->version = '0.3.0';
         $this->requires = [
             'MantisCore' => '2.0.0',
         ];
@@ -42,6 +42,7 @@ class ImaticFormattingPlugin extends MantisPlugin
     {
         return [
             'include_prism' => true,
+            'include_mermaid' => true, # render ```mermaid code blocks as diagrams
             'toastui_editor' => [
                 'enabled' => true,
                 'textAreas' => [
@@ -249,6 +250,10 @@ class ImaticFormattingPlugin extends MantisPlugin
     {
         $config = plugin_config_get('toastui_editor', [], true);
         $config['enabledForUser'] = $this->is_enabled();
+        # loaded by main.js only on pages that contain a ```mermaid block
+        $config['mermaidUrl'] = plugin_config_get('include_mermaid', null, true)
+            ? plugin_file('mermaid.min.js') . '&v=' . $this->version
+            : null;
         $config = htmlspecialchars(json_encode($config));
 
         return '<link rel="stylesheet" type="text/css" href="' . plugin_file('toast/toastui-editor.min.css') . '&v=' . $this->version . '" />
