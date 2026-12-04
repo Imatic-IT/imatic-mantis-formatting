@@ -9,7 +9,9 @@
  * in a mode that does not bind the key) the keystroke falls through to the
  * browser: Ctrl+S saves the page, Ctrl+L jumps to the address bar, Ctrl+Shift+P
  * prints. `installShortcutGuard()` therefore cancels the browser action for
- * every editor shortcut while the editor is focused, before ProseMirror sees it.
+ * every editor shortcut while the editor is focused. It does so in the bubble
+ * phase, after ProseMirror has run the command: ProseMirror ignores a keydown
+ * that is already `defaultPrevented`, so cancelling it first kills the shortcut.
  *
  * The editor's own code block shortcut, Ctrl+Shift+P, opens a private window in
  * Firefox, where it is reserved and cannot be overridden by the page. The guard
@@ -121,22 +123,33 @@ export function installShortcutGuard(editor, container) {
         .concat(HIDDEN)
         .filter(item => item.keys.some(key => BROWSER_MODIFIERS.includes(key)));
 
+    const owned = shortcuts.filter(item => item.command);
+    const guarded = shortcuts.filter(item => !item.command);
+    const inEditor = event => event.target instanceof Element
+        && Boolean(event.target.closest('.ProseMirror'));
+
+    // capture phase: shortcuts executed here instead of by the editor's own keymap
     container.addEventListener('keydown', event => {
-        if (!(event.target instanceof Element) || !event.target.closest('.ProseMirror')) {
+        if (!inEditor(event)) {
             return;
         }
 
-        const shortcut = shortcuts.find(item => matches(event, item.keys, mac));
+        const shortcut = owned.find(item => matches(event, item.keys, mac));
         if (!shortcut) {
             return;
         }
 
         event.preventDefault();
-
-        if (shortcut.command) {
-            // handled here instead of by the editor's own keymap
-            event.stopPropagation();
-            editor.exec(shortcut.command);
-        }
+        event.stopPropagation();
+        editor.exec(shortcut.command);
     }, true);
+
+    // bubble phase: ProseMirror has had its turn, only the browser action is left
+    // to cancel. Cancelling earlier would disable the shortcut altogether, because
+    // ProseMirror ignores a keydown that is already defaultPrevented.
+    container.addEventListener('keydown', event => {
+        if (inEditor(event) && guarded.some(item => matches(event, item.keys, mac))) {
+            event.preventDefault();
+        }
+    });
 }
