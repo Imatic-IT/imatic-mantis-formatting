@@ -23,3 +23,20 @@ export function getHandlerForMention() {
     return completions;
 }
 
+/**
+ * The people of the handler select in the shape attachMentions() takes. The option text
+ * only adds decoration (a role icon) to the cleaned name, so the name is not listed twice.
+ */
+export function getMentionUsers() {
+    const seen = new Set();
+    return getHandlerForMention()
+        .map(handler => ({ username: handler.key, name: handler.key }))
+        .filter(user => {
+            if (!user.username || seen.has(user.username)) {
+                return false;
+            }
+            seen.add(user.username);
+            return true;
+        });
+}
+

@@ -15,17 +15,3 @@ export function getMentionQuery(text, offset) {
     }
     return null;
 }
-export function getCaretInfo() {
-    const sel = window.getSelection();
-    if (!sel || !sel.anchorNode) return;
-
-    let node = sel.anchorNode;
-
-    if (node.nodeType === Node.ELEMENT_NODE) {
-        node = node.childNodes[0];
-    }
-    const offset = sel.anchorOffset;
-
-    return {node, offset}
-}
-

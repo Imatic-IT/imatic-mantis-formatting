@@ -100,6 +100,25 @@ Supported text areas (both plain and ToastUI/WYSIWYG mode):
 - `#additional_info`, `#additional_information`
 - `#bugnote_text`
 
+### Using the autocomplete from another plugin
+
+A plugin that creates its own editors (ImaticSubprojects does) attaches the same
+completion with its own list of people, so there is one implementation
+(`js/autocomplete/attach.js`):
+
+```js
+const detach = window.ImaticFormatting.attachMentions(root, users, { trigger: '@' });
+```
+
+- `root` — a Toast UI editor container (every `.ProseMirror` inside is covered, markdown
+  and WYSIWYG), a contenteditable element, a textarea or an input,
+- `users` — `[{ username, name }]`; `username` is inserted after the trigger, `name` is
+  shown next to it and searched as well (by the start of any word, ignoring case and
+  diacritics),
+- the returned function removes the completion again.
+
+The issue pages call the same function with the people of the handler select.
+
 The autocomplete UI is powered by [Tribute.js](https://github.com/zurb/tribute) (bundled, no runtime CDN).
 
 Mention rendering and notifications are handled by MantisBT core: after the markdown converter runs, the plugin pipes the output through `mention_format_text()`, which turns `@username` into a clickable link and (when `$g_enable_user_mention` is enabled in MantisBT config) sends the standard mention notification to that user. See the [MantisBT User Mention configuration](https://www.mantisbt.org/docs/master/en-US/Admin_Guide/html-desktop/admin.preferences.usermention.html) for the notification settings.

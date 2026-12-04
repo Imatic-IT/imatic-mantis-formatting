@@ -84,6 +84,32 @@
     cursor: pointer;
 }
 
+/* The shared @mention menu (js/autocomplete/attach.js): as wide as its content and placed
+   at the caret by Tribute. A full-width menu would always count as off-screen and be
+   moved to the left edge of the window. */
+.tribute-container-mentions {
+    width: auto;
+    min-width: 180px;
+    max-width: 360px;
+    transition: none;
+}
+
+.tribute-container-mentions .tribute-item {
+    padding: 3px 8px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.tribute-container-mentions li.tribute-highlight {
+    padding: 3px 8px;
+}
+
+.tribute-container-mentions .tribute-item-name {
+    opacity: 0.7;
+    margin-left: 6px;
+}
+
 [class^="tribute-container-"] .tribute-highlight {
     background-color: #007bff;
     color: white;

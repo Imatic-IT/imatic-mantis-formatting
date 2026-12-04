@@ -1,10 +1,15 @@
-import { getSettings } from "./utils/mentionDom";
-import { createAutocomplete } from "./autocomplete";
-import { createAutocompleteWithoutToastUI } from "./autocomplete/autocompleteWithoutToastUI";
+import { getSettings, getMentionUsers } from "./utils/mentionDom";
 import { applyShortcutTooltips, installShortcutGuard } from "./utils/shortcuts";
 import { initMermaid } from "./mermaid";
 import '@toast-ui/editor/dist/toastui-editor.css';
 import Editor from '@toast-ui/editor';
+import { attachMentions } from "./autocomplete/attach";
+
+// For other plugins that create their own editors (see js/autocomplete/attach.js).
+window.ImaticFormatting = Object.assign(window.ImaticFormatting || {}, { attachMentions });
+
+// Plain text fields that get the @mention completion when the editor is switched off.
+const PLAIN_MENTION_FIELDS = '#bugnote_text, #description, #steps_to_reproduce, #additional_info, #summary, #additional_information';
 
 function initEditor(textArea, settings, onReady) {
 
@@ -69,7 +74,7 @@ function initEditor(textArea, settings, onReady) {
         installShortcutGuard(editor, editorContainer);
     }
 
-    createAutocomplete(editor)
+    attachMentions(editorContainer, getMentionUsers());
 
     if (typeof onReady === 'function') {
         onReady(editor, editorContainer, computedStyle);
@@ -91,7 +96,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
 
     if (!settings.enabledForUser) {
-        createAutocompleteWithoutToastUI();
+        const users = getMentionUsers();
+        document.querySelectorAll(PLAIN_MENTION_FIELDS).forEach(field => attachMentions(field, users));
         return;
     }
 
