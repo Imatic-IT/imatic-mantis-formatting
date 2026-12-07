@@ -17,7 +17,8 @@ import Tribute from "tributejs";
  *
  * With `separator` the field is a list of people instead of a text with mentions (the
  * "add monitors" input of the issue page): no trigger, the entry being typed completes
- * from its first letter and the pick is followed by the separator.
+ * from its first letter and the pick is followed by the separator. The menu is at least
+ * as wide as the field and the browser's own completion of the field is switched off.
  *
  *   window.ImaticFormatting.attachMentions(input, users, { separator: ',' });
  */
@@ -67,13 +68,20 @@ function attachOne(element, users, trigger, separator) {
     const tribute = new Tribute({
         trigger: isList ? undefined : trigger,
         autocompleteMode: isList,
-        values: (text, callback) => callback(matchUsers(users, text)),
+        values: (text, callback) => {
+            // Under a list field the menu is at least as wide as the field. Tribute rewrites
+            // the whole inline style of the menu when it places it, hence a variable.
+            if (isList) {
+                document.documentElement.style.setProperty('--imatic-list-menu-min-width', element.offsetWidth + 'px');
+            }
+            callback(matchUsers(users, text));
+        },
         lookup: 'username',
         fillAttr: 'username',
         // the list is already filtered and ordered by matchUsers()
         searchOpts: { skip: true },
         selectClass: 'tribute-highlight',
-        containerClass: 'tribute-container-mentions',
+        containerClass: isList ? 'tribute-container-mentions tribute-container-list' : 'tribute-container-mentions',
         itemClass: 'tribute-item',
         // Tribute inserts this as HTML into a contenteditable and as plain text elsewhere.
         selectTemplate: (item) => {
@@ -110,6 +118,13 @@ function attachOne(element, users, trigger, separator) {
     }
     tribute.attach(element);
 
+    // A list field is a plain form input: the browser would offer what was submitted in
+    // it before, in a menu of its own over this one.
+    const autocomplete = element.getAttribute('autocomplete');
+    if (isList) {
+        element.setAttribute('autocomplete', 'off');
+    }
+
     // Tab and Enter pick the highlighted person before the editor sees the key.
     const onKeyDown = (event) => {
         if (tribute.isActive && (event.key === 'Tab' || event.key === 'Enter')) {
@@ -130,6 +145,13 @@ function attachOne(element, users, trigger, separator) {
     const detach = () => {
         element.removeEventListener('keydown', onKeyDown, { capture: true });
         element.removeEventListener('blur', onBlur);
+        if (isList) {
+            if (autocomplete === null) {
+                element.removeAttribute('autocomplete');
+            } else {
+                element.setAttribute('autocomplete', autocomplete);
+            }
+        }
         if (tribute.isActive) {
             tribute.hideMenu();
         }

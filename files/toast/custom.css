@@ -110,6 +110,20 @@
     margin-left: 6px;
 }
 
+/* The same menu under a list of people (the "add monitors" input): a picker of the field
+   rather than a hint in a text, so larger; attach.js sets the variable to the width of the field. */
+.tribute-container-mentions.tribute-container-list {
+    min-width: var(--imatic-list-menu-min-width, 240px);
+    max-width: 480px;
+    max-height: 300px;
+    font-size: 14px;
+}
+
+.tribute-container-mentions.tribute-container-list .tribute-item,
+.tribute-container-mentions.tribute-container-list li.tribute-highlight {
+    padding: 7px 12px;
+}
+
 [class^="tribute-container-"] .tribute-highlight {
     background-color: #007bff;
     color: white;

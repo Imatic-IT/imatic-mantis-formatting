@@ -131,6 +131,9 @@ window.ImaticFormatting.attachMentions(input, users, { separator: ',' });
 
 The plugin does this for the "add monitors" input of the issue page
 (`#bug_monitor_list_user_to_add`), whether or not the user has the editor switched on.
+The menu is at least as wide as the field, with larger rows, and the field gets
+`autocomplete="off"`: the browser otherwise shows its own menu of earlier submitted values
+over it.
 
 The autocomplete UI is powered by [Tribute.js](https://github.com/zurb/tribute) (bundled, no runtime CDN).
 
