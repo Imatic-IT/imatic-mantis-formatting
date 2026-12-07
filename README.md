@@ -119,6 +119,19 @@ const detach = window.ImaticFormatting.attachMentions(root, users, { trigger: '@
 
 The issue pages call the same function with the people of the handler select.
 
+#### A list of people instead of a text
+
+With `separator` the field is taken as a list of user names, not as a text with mentions:
+there is no trigger, the entry being typed completes from its first letter and the pick is
+followed by the separator, ready for the next name.
+
+```js
+window.ImaticFormatting.attachMentions(input, users, { separator: ',' });
+```
+
+The plugin does this for the "add monitors" input of the issue page
+(`#bug_monitor_list_user_to_add`), whether or not the user has the editor switched on.
+
 The autocomplete UI is powered by [Tribute.js](https://github.com/zurb/tribute) (bundled, no runtime CDN).
 
 Mention rendering and notifications are handled by MantisBT core: after the markdown converter runs, the plugin pipes the output through `mention_format_text()`, which turns `@username` into a clickable link and (when `$g_enable_user_mention` is enabled in MantisBT config) sends the standard mention notification to that user. See the [MantisBT User Mention configuration](https://www.mantisbt.org/docs/master/en-US/Admin_Guide/html-desktop/admin.preferences.usermention.html) for the notification settings.

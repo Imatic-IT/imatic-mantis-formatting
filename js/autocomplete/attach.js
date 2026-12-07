@@ -14,6 +14,12 @@ import Tribute from "tributejs";
  * users  [{ username, name }] - `username` is inserted after the trigger, `name` is shown
  *        next to it and searched too
  * Returns a function that removes the completion again.
+ *
+ * With `separator` the field is a list of people instead of a text with mentions (the
+ * "add monitors" input of the issue page): no trigger, the entry being typed completes
+ * from its first letter and the pick is followed by the separator.
+ *
+ *   window.ImaticFormatting.attachMentions(input, users, { separator: ',' });
  */
 
 const MAX_ITEMS = 10;
@@ -51,14 +57,16 @@ function surfaces(root) {
     return Array.from(root.querySelectorAll('.ProseMirror'));
 }
 
-function attachOne(element, users, trigger) {
+function attachOne(element, users, trigger, separator) {
     if (element.__imaticMentions) {
         element.__imaticMentions();
     }
 
     const isField = element.matches('textarea, input');
+    const isList = Boolean(separator);
     const tribute = new Tribute({
-        trigger,
+        trigger: isList ? undefined : trigger,
+        autocompleteMode: isList,
         values: (text, callback) => callback(matchUsers(users, text)),
         lookup: 'username',
         fillAttr: 'username',
@@ -72,7 +80,7 @@ function attachOne(element, users, trigger) {
             if (!item) {
                 return '';
             }
-            const mention = trigger + item.original.username;
+            const mention = isList ? item.original.username + separator + ' ' : trigger + item.original.username;
             return isField ? mention : escapeHtml(mention);
         },
         menuItemTemplate: (item) => {
@@ -82,11 +90,24 @@ function attachOne(element, users, trigger) {
         },
         noMatchTemplate: () => '',
         menuShowMinLength: 1,
-        allowSpaces: false,
-        replaceTextSuffix: ' ',
+        // an entry of a list may be a real name with spaces
+        allowSpaces: isList,
+        // Tribute cuts the suffix length out of the text behind the caret when it has no
+        // trigger, so in a list the separator comes from selectTemplate instead.
+        replaceTextSuffix: isList ? '' : ' ',
         positionMenu: true,
         spaceSelectsMatch: false,
     });
+    if (isList) {
+        // Tribute completes the last whitespace-separated word. In a list the unit is the
+        // entry after the last separator: "anna,bo" completes "bo", "Jan No" as a whole.
+        tribute.range.getLastWordInText = (text) => {
+            const entries = String(text).replace(/\u00A0/g, ' ').split(/[,|]/);
+            return entries[entries.length - 1].replace(/^\s+/, '');
+        };
+        // the constructor switches spaces off for every completion without a trigger
+        tribute.allowSpaces = true;
+    }
     tribute.attach(element);
 
     // Tab and Enter pick the highlighted person before the editor sees the key.
@@ -125,6 +146,6 @@ function attachOne(element, users, trigger) {
 export function attachMentions(root, users, options = {}) {
     const trigger = options.trigger || '@';
     const list = (users || []).filter((user) => user && user.username);
-    const detachers = surfaces(root).map((element) => attachOne(element, list, trigger));
+    const detachers = surfaces(root).map((element) => attachOne(element, list, trigger, options.separator));
     return () => detachers.forEach((detach) => detach());
 }

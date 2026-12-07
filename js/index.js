@@ -11,6 +11,9 @@ window.ImaticFormatting = Object.assign(window.ImaticFormatting || {}, { attachM
 // Plain text fields that get the @mention completion when the editor is switched off.
 const PLAIN_MENTION_FIELDS = '#bugnote_text, #description, #steps_to_reproduce, #additional_info, #summary, #additional_information';
 
+// The "add monitors" input of the issue page: user names separated by commas.
+const MONITOR_FIELD = '#bug_monitor_list_user_to_add';
+
 function initEditor(textArea, settings, onReady) {
 
     const editorBarOffset = 70;
@@ -91,6 +94,9 @@ document.addEventListener('DOMContentLoaded', () => {
     if (settings.mermaidUrl) {
         initMermaid(settings.mermaidUrl);
     }
+
+    // independent of the editor as well: a plain input of the core
+    document.querySelectorAll(MONITOR_FIELD).forEach(field => attachMentions(field, getMentionUsers(), { separator: ',' }));
 
     if (!settings.enabled) return;
 
